@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <!-- LOGIN SCREEN -->
+    <section id="login-screen" class="screen active fade-in">
+      <div class="center-box">
+        <h1 class="title">WELCOME</h1>
+        <p class="subtitle">Please log in to continue</p>
+
+        <!-- Display username after login -->
+        <p id="display-username" class="username-display" style="display: none">
+          Hello, <span id="username-display"></span>!
+        </p>
+
+        <!-- Display in-game name after login -->
+        <p id="display-igname" class="igname-display" style="display: none">
+          Your in-game name: <span id="igname-display"></span>
+        </p>
+
+        <form id="login-form">
+          <div class="input-group">
+            <label for="username">Username or Email</label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              placeholder="Enter your username or email"
+              required
+            />
+          </div>
+
+          <div class="input-group">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Enter your password"
+              required
+            />
+          </div>
+
+          <div class="input-group">
+            <label for="igname">In-Game Name</label>
+            <input
+              type="text"
+              id="igname"
+              name="igname"
+              placeholder="Choose your in-game name"
+              required
+            />
+          </div>
+
+          <button type="submit" class="login-btn">Log In</button>
+        </form>
+
+        <p class="error-text" id="error-text"></p>
+
+        <p class="signup-text">
+          Don’t have an account?
+          <a href="#" id="signup-link">Sign up</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Put this inside your login page (login.html) just before </body> -->
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const loginForm = document.getElementById("login-form");
+        const errorText = document.getElementById("error-text");
+
+        // Mock users array (optional)
+        const users = [
+          {
+            email: "student1@gmail.com",
+            password: "abc123",
+            username: "Student1",
+          },
+          {
+            email: "learner2025@gmail.com",
+            password: "mathrocks",
+            username: "Learner2025",
+          },
+          {
+            email: "tester@example.com",
+            password: "exponent",
+            username: "Tester",
+          },
+        ];
+
+        loginForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          errorText.textContent = "";
+
+          const inputUsername = document
+            .getElementById("username")
+            .value.trim();
+          const password = document.getElementById("password").value.trim();
+          const ingameName = document.getElementById("igname").value.trim();
+
+          // Basic validation
+          if (!inputUsername || !password || !ingameName) {
+            errorText.textContent = "All fields are required.";
+            errorText.style.color = "#ff4d4d";
+            return;
+          }
+
+          // Optional: check mock users if you want strict login
+          const user = users.find(
+            (u) =>
+              (u.email === inputUsername || u.username === inputUsername) &&
+              u.password === password
+          );
+
+          // If you're testing, you may want to allow any credentials (comment out above 'user' check)
+          // For demo we WILL accept the login as long as fields are filled (remove the user check).
+          // If you prefer strict mock-check, uncomment the block below:
+          /*
+    if (!user) {
+      errorText.textContent = "Invalid username or password.";
+      errorText.style.color = "#ff4d4d";
+      return;
+    }
+    */
+
+          // Save both username and ingame name to localStorage (use stable keys)
+          localStorage.setItem("eg_username", inputUsername);
+          localStorage.setItem("eg_igname", ingameName);
+
+          // Optional visual feedback on form
+          loginForm.style.opacity = "0.5";
+
+          // Give the browser a little time to commit storage, then redirect
+          setTimeout(() => {
+            window.location.href = "index1.html";
+          }, 400); // 400ms is enough
+        });
+
+        // ============================
+        // USER LOADING AND POINT SAVE
+        // ============================
+
+        let currentUser = localStorage.getItem("eg_username");
+        let currentIgn = localStorage.getItem("eg_igname");
+        let userPoints = 0;
+
+        // Load saved points if available
+        function loadUserPoints() {
+          if (!currentUser) return; // safety
+          const savedPoints = localStorage.getItem(`points_${currentUser}`);
+          userPoints = savedPoints ? parseInt(savedPoints) : 0;
+
+          // Display in UI
+          const pointsDisplay = document.getElementById("user-points");
+          if (pointsDisplay) pointsDisplay.textContent = userPoints;
+          updateRank(userPoints);
+        }
+
+        // Save points under the logged-in username
+        function saveUserPoints() {
+          if (!currentUser) return;
+          localStorage.setItem(`points_${currentUser}`, userPoints);
+        }
+
+        // Example: when you earn points in Level 1
+        function addPoints(amount) {
+          userPoints += amount;
+          const pointsDisplay = document.getElementById("user-points");
+          if (pointsDisplay) pointsDisplay.textContent = userPoints;
+          updateRank(userPoints);
+          saveUserPoints(); // ✅ persist right away
+        }
+
+        // Load everything on page ready
+        document.addEventListener("DOMContentLoaded", () => {
+          // show name and ign on screen (optional)
+          const ignLine = document.querySelector(".profile-igname");
+          if (ignLine && currentIgn) ignLine.textContent = currentIgn;
+
+          loadUserPoints();
+        });
+      });
+    </script>
+  </body>
+</html>
